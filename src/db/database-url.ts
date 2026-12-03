@@ -1,32 +1,47 @@
 import 'dotenv/config';
 
-export function createDatabaseUrl(): string {
+const requiredVariables = [
+  'PGHOST',
+  'PGPORT',
+  'PGDATABASE',
+  'PGUSER',
+  'PGPASSWORD'
+] as const;
 
-  const host = process.env.PGHOST;
-  const port = process.env.PGPORT;
-  const database = process.env.PGDATABASE;
-  const user = process.env.PGUSER;
-  const password = process.env.PGPASSWORD;
-  const schema = process.env.PGSCHEMA || 'public';
-  const sslmode = process.env.PGSSLMODE;
+const getRequiredVariable = (name: (typeof requiredVariables)[number]): string => {
+  const value = process.env[name];
+  if (value === undefined) {
+    throw new Error(`Falta la variable ${name} en .env.`);
+  }
+  return value;
+};
 
-  if (!host || !port || !database || !user || !password) {
+export const createDatabaseUrl = (): string => {
+  const missingVariables = requiredVariables.filter((name) => !process.env[name]);
+  if (missingVariables.length > 0) {
     throw new Error(
-      'Faltan variables de entorno para la conexión a PostgreSQL.'
+      `Faltan variables de PostgreSQL en .env: ${missingVariables.join(', ')}`
     );
   }
 
-  const url = new URL(
-    `postgresql://${host}:${port}/${encodeURIComponent(database)}`
-  );
-
-  url.username = user;
-  url.password = password;
-  url.searchParams.set('schema', schema);
-
-  if (sslmode) {
-    url.searchParams.set('sslmode', sslmode);
+  const port = Number(process.env.PGPORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PGPORT debe ser un puerto entero entre 1 y 65535.');
   }
 
-  return url.toString();
-}
+  const connectionUrl = new URL('postgresql://localhost');
+  connectionUrl.hostname = getRequiredVariable('PGHOST');
+  connectionUrl.port = String(port);
+  connectionUrl.username = encodeURIComponent(getRequiredVariable('PGUSER'));
+  connectionUrl.password = encodeURIComponent(getRequiredVariable('PGPASSWORD'));
+  connectionUrl.pathname = `/${encodeURIComponent(getRequiredVariable('PGDATABASE'))}`;
+  connectionUrl.searchParams.set('schema', process.env.PGSCHEMA || 'public');
+
+  if (process.env.PGSSLMODE) {
+    connectionUrl.searchParams.set('sslmode', process.env.PGSSLMODE);
+  }
+
+  const url = connectionUrl.toString();
+  process.env.DATABASE_URL = url;
+  return url;
+};
