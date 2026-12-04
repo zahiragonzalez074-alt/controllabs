@@ -7,23 +7,21 @@ export class EquipmentService {
     private readonly equipmentRepository: EquipmentRepository
   ) {}
 
-  public async createEquipment(
+  public createEquipment(
     input: ICreateEquipmentDTO
   ): Promise<Equipment> {
     return this.equipmentRepository.create(input);
   }
 
-  public async getEquipment(
+  public getEquipment(
     filters: EquipmentFilters = {}
   ): Promise<Equipment[]> {
     return this.equipmentRepository.findAll(filters);
   }
 
   public async getEquipmentDetail(
-    id: number
+    id: string
   ): Promise<Equipment> {
-    this.validateId(id);
-
     const equipment = await this.equipmentRepository.findById(id);
 
     if (!equipment) {
@@ -37,11 +35,9 @@ export class EquipmentService {
   }
 
   public async updateEquipment(
-    id: number,
+    id: string,
     input: Pick<ICreateEquipmentDTO, 'estado'>
   ): Promise<Equipment> {
-    this.validateId(id);
-
     if (typeof input.estado !== 'string' || !input.estado.trim()) {
       throw new DomainError(
         'VALIDATION_ERROR',
@@ -49,27 +45,15 @@ export class EquipmentService {
       );
     }
 
-    const updatedEquipment =
-      await this.equipmentRepository.update(id, {
-        estado: input.estado
-      });
+    const equipment = await this.equipmentRepository.update(id, input);
 
-    if (!updatedEquipment) {
+    if (!equipment) {
       throw new DomainError(
         'NOT_FOUND',
         `No existe un equipo con identificador ${id}.`
       );
     }
 
-    return updatedEquipment;
-  }
-
-  private validateId(id: number): void {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new DomainError(
-        'VALIDATION_ERROR',
-        'El identificador del equipo debe ser un entero positivo.'
-      );
-    }
+    return equipment;
   }
 }
