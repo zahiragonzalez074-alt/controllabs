@@ -1,29 +1,31 @@
 import { ICreateIncidentDTO } from '../dtos/incident.dto';
 import { DomainError } from '../errors/domain.error';
-import {Incident, IncidentFilters, IncidentRepository} from '../repositories/incident.repository';
+import {
+  Incident,
+  IncidentFilters,
+  IncidentRepository
+} from '../repositories/incident.repository';
 
 export class IncidentService {
   constructor(
     private readonly incidentRepository: IncidentRepository
   ) {}
 
-  public async createIncident(
+  public createIncident(
     input: ICreateIncidentDTO
   ): Promise<Incident> {
     return this.incidentRepository.create(input);
   }
 
-  public async getIncidents(
+  public getIncidents(
     filters: IncidentFilters = {}
   ): Promise<Incident[]> {
     return this.incidentRepository.findAll(filters);
   }
 
   public async getIncidentDetail(
-    id: number
+    id: string
   ): Promise<Incident> {
-    this.validateId(id);
-
     const incident = await this.incidentRepository.findById(id);
 
     if (!incident) {
@@ -37,11 +39,9 @@ export class IncidentService {
   }
 
   public async updateIncidentStatus(
-    id: number,
+    id: string,
     estado: string
   ): Promise<Incident> {
-    this.validateId(id);
-
     if (typeof estado !== 'string' || !estado.trim()) {
       throw new DomainError(
         'VALIDATION_ERROR',
@@ -49,25 +49,15 @@ export class IncidentService {
       );
     }
 
-    const updatedIncident =
-      await this.incidentRepository.updateStatus(id, estado);
+    const incident = await this.incidentRepository.updateStatus(id, estado);
 
-    if (!updatedIncident) {
+    if (!incident) {
       throw new DomainError(
         'NOT_FOUND',
         `No existe una novedad con identificador ${id}.`
       );
     }
 
-    return updatedIncident;
-  }
-
-  private validateId(id: number): void {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new DomainError(
-        'VALIDATION_ERROR',
-        'El identificador de la novedad debe ser un entero positivo.'
-      );
-    }
+    return incident;
   }
 }
