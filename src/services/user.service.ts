@@ -5,17 +5,15 @@ import {User, UserFilters, UserRepository} from '../repositories/user.repository
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  public async createUser(input: ICreateUserDTO): Promise<User> {
+  public createUser(input: ICreateUserDTO): Promise<User> {
     return this.userRepository.create(input);
   }
 
-  public async getUsers(filters: UserFilters = {}): Promise<User[]> {
+  public getUsers(filters: UserFilters = {}): Promise<User[]> {
     return this.userRepository.findAll(filters);
   }
 
-  public async getUserDetail(id: number): Promise<User> {
-    this.validateId(id);
-
+  public async getUserDetail(id: string): Promise<User> {
     const user = await this.userRepository.findById(id);
 
     if (!user) {
@@ -29,44 +27,31 @@ export class UserService {
   }
 
   public async updateUser(
-    id: number,
+    id: string,
     input: Partial<ICreateUserDTO>
   ): Promise<User> {
-    this.validateId(id);
+    const user = await this.userRepository.update(id, input);
 
-    const updatedUser = await this.userRepository.update(id, input);
-
-    if (!updatedUser) {
+    if (!user) {
       throw new DomainError(
         'NOT_FOUND',
         `No existe un usuario con identificador ${id}.`
       );
     }
 
-    return updatedUser;
+    return user;
   }
 
-  public async deleteUser(id: number): Promise<User> {
-    this.validateId(id);
+  public async deleteUser(id: string): Promise<User> {
+    const user = await this.userRepository.delete(id);
 
-    const deletedUser = await this.userRepository.delete(id);
-
-    if (!deletedUser) {
+    if (!user) {
       throw new DomainError(
         'NOT_FOUND',
         `No existe un usuario con identificador ${id}.`
       );
     }
 
-    return deletedUser;
-  }
-
-  private validateId(id: number): void {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new DomainError(
-        'VALIDATION_ERROR',
-        'El identificador del usuario debe ser un entero positivo.'
-      );
-    }
+    return user;
   }
 }
