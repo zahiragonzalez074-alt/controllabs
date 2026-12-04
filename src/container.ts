@@ -1,8 +1,10 @@
-import { InMemoryLoanRepository } from './repositories/in-memory-loan.repository';
-import { InMemoryUserRepository } from './repositories/in-memory-user.repository';
-import { InMemoryEnvironmentRepository } from './repositories/in-memory-environment.repository';
-import { InMemoryEquipmentRepository } from './repositories/in-memory-equipment.repository';
-import { InMemoryIncidentRepository } from './repositories/in-memory-incident.repository';
+import { prisma } from './db/prisma';
+
+import { PrismaLoanRepository } from './repositories/prisma-loan.repository';
+import { PrismaUserRepository } from './repositories/prisma-user.repository';
+import { PrismaEnvironmentRepository } from './repositories/prisma-environment.repository';
+import { PrismaEquipmentRepository } from './repositories/prisma-equipment.repository';
+import { PrismaIncidentRepository } from './repositories/prisma-incident.repository';
 
 import { LoanService } from './services/loan.service';
 import { UserService } from './services/user.service';
@@ -10,14 +12,17 @@ import { EnvironmentService } from './services/environment.service';
 import { EquipmentService } from './services/equipment.service';
 import { IncidentService } from './services/incident.service';
 
-const loanRepository = new InMemoryLoanRepository();
-const userRepository = new InMemoryUserRepository();
-const environmentRepository = new InMemoryEnvironmentRepository();
-const equipmentRepository = new InMemoryEquipmentRepository();
-const incidentRepository = new InMemoryIncidentRepository();
-
+const loanRepository = new PrismaLoanRepository(prisma);
 export const loanService = new LoanService(loanRepository);
+
+const userRepository = new PrismaUserRepository(prisma);
 export const userService = new UserService(userRepository);
+
+const environmentRepository = new PrismaEnvironmentRepository(prisma);
 export const environmentService = new EnvironmentService(environmentRepository);
+
+const equipmentRepository = new PrismaEquipmentRepository(prisma);
 export const equipmentService = new EquipmentService(equipmentRepository);
+
+const incidentRepository = new PrismaIncidentRepository(prisma);
 export const incidentService = new IncidentService(incidentRepository);
