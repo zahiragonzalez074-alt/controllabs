@@ -1,7 +1,7 @@
 import { ICreateUserDTO } from '../dtos/User.dto';
 
 export interface User extends ICreateUserDTO {
-  id: number;
+  id: string;
 }
 
 export interface UserFilters {
@@ -12,7 +12,7 @@ export interface UserFilters {
 export interface UserRepository {
   create(input: ICreateUserDTO): Promise<User>;
   findAll(filters?: UserFilters): Promise<User[]>;
-  findById(id: number): Promise<User | null>;
-  update(id: number, input: Partial<ICreateUserDTO>): Promise<User | null>;
-  delete(id: number): Promise<User | null>;
+  findById(id: string): Promise<User | null>;
+  update(id: string, input: Partial<ICreateUserDTO>): Promise<User | null>;
+  delete(id: string): Promise<User | null>;
 }
