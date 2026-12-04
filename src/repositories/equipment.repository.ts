@@ -1,7 +1,7 @@
 import { ICreateEquipmentDTO } from '../dtos/equipment.dto';
 
 export interface Equipment extends ICreateEquipmentDTO {
-  id: number;
+  id: string;
 }
 
 export interface EquipmentFilters {
@@ -11,9 +11,6 @@ export interface EquipmentFilters {
 export interface EquipmentRepository {
   create(input: ICreateEquipmentDTO): Promise<Equipment>;
   findAll(filters?: EquipmentFilters): Promise<Equipment[]>;
-  findById(id: number): Promise<Equipment | null>;
-  update(
-    id: number,
-    input: Partial<ICreateEquipmentDTO>
-  ): Promise<Equipment | null>;
+  findById(id: string): Promise<Equipment | null>;
+  update(id: string, input: Partial<ICreateEquipmentDTO>): Promise<Equipment | null>;
 }
