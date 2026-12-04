@@ -1,7 +1,7 @@
 import { ICreateEnvironmentDTO } from '../dtos/environment.dto';
 
 export interface Environment extends ICreateEnvironmentDTO {
-  id: number;
+  id: string;
 }
 
 export interface EnvironmentFilters {
@@ -12,9 +12,6 @@ export interface EnvironmentFilters {
 export interface EnvironmentRepository {
   create(input: ICreateEnvironmentDTO): Promise<Environment>;
   findAll(filters?: EnvironmentFilters): Promise<Environment[]>;
-  findById(id: number): Promise<Environment | null>;
-  update(
-    id: number,
-    input: Partial<ICreateEnvironmentDTO>
-  ): Promise<Environment | null>;
+  findById(id: string): Promise<Environment | null>;
+  update(id: string, input: Partial<ICreateEnvironmentDTO>): Promise<Environment | null>;
 }
