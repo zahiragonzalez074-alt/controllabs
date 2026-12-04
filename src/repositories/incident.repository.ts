@@ -1,7 +1,7 @@
 import { ICreateIncidentDTO } from '../dtos/incident.dto';
 
 export interface Incident extends ICreateIncidentDTO {
-  id: number;
+  id: string;
 }
 
 export interface IncidentFilters {
@@ -12,9 +12,6 @@ export interface IncidentFilters {
 export interface IncidentRepository {
   create(input: ICreateIncidentDTO): Promise<Incident>;
   findAll(filters?: IncidentFilters): Promise<Incident[]>;
-  findById(id: number): Promise<Incident | null>;
-  updateStatus(
-    id: number,
-    estado: string
-  ): Promise<Incident | null>;
+  findById(id: string): Promise<Incident | null>;
+  updateStatus(id: string, estado: string): Promise<Incident | null>;
 }
