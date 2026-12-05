@@ -47,3 +47,45 @@ export const validateEquipmentPayload = ( //metodo central
 
     next(); //funcion clave del middleware para saber si la peticion pasa o no
 };
+
+export const validateEquipmentIdParameter = (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+): void => {
+    const { id } = req.params;
+
+    if (!isUuid(id)) {
+        res.status(400).json({
+            success: false,
+            code: 'VALIDATION_ERROR',
+            error: 'El identificador del equipo debe ser un UUID válido.'
+        });
+        return;
+    }
+
+    next();
+};
+
+export const validateEquipmentSearchQuery = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
+    const { room_id } = req.query;
+
+    const isValidRoomId =
+        room_id === undefined ||
+        isUuid(room_id);
+
+    if (!isValidRoomId) {
+        res.status(400).json({
+            success: false,
+            code: 'VALIDATION_ERROR',
+            error: 'El filtro room_id debe ser un UUID válido.'
+        });
+        return;
+    }
+
+    next();
+};
