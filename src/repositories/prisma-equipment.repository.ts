@@ -46,6 +46,26 @@ export class PrismaEquipmentRepository implements EquipmentRepository {
           'Los datos del equipo incumplen una restricción de la base de datos.'
         );
       }
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('equipment_tipo_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'El tipo del equipo no está permitido.'
+        );
+      }
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('equipment_estado_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'El estado del equipo no está permitido.'
+        );
+      }
       throw error;
     }
   }
@@ -115,6 +135,26 @@ export class PrismaEquipmentRepository implements EquipmentRepository {
         throw new DomainError(
           'VALIDATION_ERROR',
           'Los datos del equipo incumplen una restricción de la base de datos.'
+        );
+      }
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('equipment_tipo_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'El tipo del equipo no está permitido.'
+        );
+      }
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('equipment_estado_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'El estado del equipo no está permitido.'
         );
       }
       throw error;
