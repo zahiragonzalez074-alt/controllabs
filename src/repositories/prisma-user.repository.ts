@@ -36,6 +36,17 @@ export class PrismaUserRepository implements UserRepository {
           'Los datos del usuario incumplen una restricción de la base de datos.'
         );
       }
+
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('users_rol_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'El rol del usuario no está permitido.'
+        );
+      }
       throw error;
     }
   }
