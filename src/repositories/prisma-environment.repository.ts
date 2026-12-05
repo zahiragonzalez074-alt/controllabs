@@ -41,12 +41,13 @@ export class PrismaEnvironmentRepository implements EnvironmentRepository {
         error instanceof Prisma.PrismaClientUnknownRequestError &&
         error.message.includes('code: "23514"') &&
         error.message.includes('rooms_capacidad_pcs_check')
-) {
-  throw new DomainError(
-    'VALIDATION_ERROR',
-    'La capacidad de computadores del ambiente no es válida.'
-  );
-}
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'La capacidad de computadores del ambiente no es válida.'
+        );
+      }
+
       throw error;
     }
   }
@@ -111,6 +112,18 @@ export class PrismaEnvironmentRepository implements EnvironmentRepository {
           'Los datos del ambiente incumplen una restricción de la base de datos.'
         );
       }
+
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('rooms_capacidad_pcs_check')
+      ) {
+        throw new DomainError(
+          'VALIDATION_ERROR',
+          'La capacidad de computadores del ambiente no es válida.'
+        );
+      }
+
       throw error;
     }
   }
