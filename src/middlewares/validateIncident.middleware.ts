@@ -47,3 +47,54 @@ export const validateIncidentPayload = ( //metodo central
 
     next(); //funcion clave del middleware para saber si la peticion pasa o no
 };
+
+export const validateIncidentIdParameter = (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+): void => {
+    const { id } = req.params;
+
+    const isPositiveBigInt =
+        /^[1-9]\d*$/.test(id) &&
+        id.length <= 19 &&
+        BigInt(id) <= 9223372036854775807n;
+
+    if (!isPositiveBigInt) {
+        res.status(400).json({
+            success: false,
+            code: 'VALIDATION_ERROR',
+            error: 'El identificador de la novedad debe ser un entero positivo.'
+        });
+        return;
+    }
+
+    next();
+};
+
+export const validateIncidentSearchQuery = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
+    const { equipment_id, estado } = req.query;
+
+    const isValidEquipmentId =
+        equipment_id === undefined ||
+        isUuid(equipment_id);
+
+    const isValidEstado =
+        estado === undefined ||
+        typeof estado === 'string';
+
+    if (!isValidEquipmentId || !isValidEstado) {
+        res.status(400).json({
+            success: false,
+            code: 'VALIDATION_ERROR',
+            error: 'Los filtros de la novedad son inválidos.'
+        });
+        return;
+    }
+
+    next();
+};
