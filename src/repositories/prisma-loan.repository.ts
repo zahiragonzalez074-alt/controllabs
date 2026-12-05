@@ -48,6 +48,18 @@ export class PrismaLoanRepository implements LoanRepository {
           'Los datos del préstamo incumplen una restricción de la base de datos.'
         );
       }
+
+      if (
+        error instanceof Prisma.PrismaClientUnknownRequestError &&
+        error.message.includes('code: "23514"') &&
+        error.message.includes('loans_numero_pc_check')
+      ) {
+        
+    throw new DomainError(
+        'VALIDATION_ERROR',
+        'Los datos del préstamo incumplen una restricción de la base de datos.'
+    );
+}
       throw error;
     }
   }
